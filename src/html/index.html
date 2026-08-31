@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心胸围术期肺康复护理行为监测与效果溯源分析平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/index.css">
+
+
+</head>
+
+<body>
+    <div class="app-window">
+        <!-- 标题栏 -->
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <i class="fa fa-heartbeat"></i>
+                心胸围术期肺康复护理行为监测与效果溯源分析平台
+            </div>
+            <div class="window-controls">
+
+                <button class="btn-minimize" title="最小化">—</button>
+                <button class="btn-maximize" title="最大化"></button>
+                <button class="btn-close" title="关闭">×</button>
+            </div>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="main-content">
+            <!-- 信息栏 -->
+            <div class="info-bar">
+                <div class="user-info">
+                    <i class="fa fa-user"></i>
+                    当前用户：<span id="curUserName">--</span>
+                </div>
+                <button class="btn-logout"
+                    style="background:#dd4444;color:white;padding:0 6px;border:1px solid #999;cursor:pointer;font-size:12px"
+                    onclick="logout()">退出登录</button>
+                <div class="db-status">
+                    <i class="fa fa-database"></i>
+                    数据库状态：<span class="status-dot"></span><span>已连接</span>
+                </div>
+            </div>
+
+            <!-- 导航栏 -->
+            <div class="nav-bar">
+                <div class="nav-item active" data-page="home">
+                    <i class="fa fa-home"></i> 系统首页
+                </div>
+                <div class="nav-item" data-page="patient">
+                    <i class="fa fa-user-injured"></i> 患者康复管理
+                </div>
+                <div class="nav-item" data-page="monitor">
+                    <i class="fa fa-clipboard-check"></i> 康复行为监测
+                </div>
+                <div class="nav-item" data-page="evaluate">
+                    <i class="fa fa-chart-line"></i> 效果指标评估
+                </div>
+                <div class="nav-item" data-page="trace">
+                    <i class="fa fa-search"></i> 溯源分析查询
+                </div>
+            </div>
+
+            <!-- 首页 -->
+            <div class="home-container active" id="page-home">
+                <div class="welcome-section">
+                    <h2>欢迎使用心胸围术期肺康复护理行为监测与效果溯源分析平台</h2>
+                    <p>本平台用于记录和追踪心胸外科围术期患者的肺康复护理行为，评估康复效果，实现护理行为与康复结果的溯源分析</p>
+                </div>
+                <div class="module-cards">
+                    <div class="module-card" data-page="patient">
+                        <h3><i class="fa fa-user-injured"></i> 患者康复管理</h3>
+                        <p>管理围术期患者基本信息，包括诊断、手术信息、康复阶段等，全面掌握患者康复状态</p>
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span id="inPatientCount">0</span>
+                                <div class="stat-label">在管患者</div>
+                            </div>
+                            <div class="stat-item">
+                                <span id="todayNewCount">0</span>
+                                <div class="stat-label">今日新增</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="module-card" data-page="monitor">
+                        <h3><i class="fa fa-clipboard-check"></i> 康复行为监测</h3>
+                        <p>记录患者肺康复训练执行情况，包括呼吸训练、咳嗽排痰、早期下床活动等康复行为</p>
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span id="weekRecordCount">0</span>
+                                <div class="stat-label">本周记录</div>
+                            </div>
+                            <div class="stat-item">
+                                <span id="execRate">0%</span>
+                                <div class="stat-label">执行率</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="module-card" data-page="evaluate">
+                        <h3><i class="fa fa-chart-line"></i> 效果指标评估</h3>
+                        <p>追踪评估康复效果指标，包括肺功能、血氧饱和度、呼吸频率等关键指标变化</p>
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span id="evalTotal">0</span>
+                                <div class="stat-label">评估记录</div>
+                            </div>
+                            <div class="stat-item">
+                                <span id="evalLevel">--</span>
+                                <div class="stat-label">整体评价</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="module-card" data-page="trace">
+                        <h3><i class="fa fa-search"></i> 溯源分析查询</h3>
+                        <p>分析护理行为与康复效果的关联性，追溯护理干预对康复结果的影响</p>
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <span id="reportCount">0</span>
+                                <div class="stat-label">分析报告</div>
+                            </div>
+                            <div class="stat-item">
+                                <span id="monthCreate">0</span>
+                                <div class="stat-label">本月生成</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 患者康复管理页面 -->
+            <div class="page-container" id="page-patient">
+                <div class="module-header">
+                    <div class="module-title">
+                        <i class="fa fa-user-injured"></i> 患者康复管理
+                    </div>
+                    <button class="btn-back" onclick="goHome()">
+                        <i class="fa fa-home"></i> 返回主页
+                    </button>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-toolbar primary" onclick="openModal('addPatient')">
+                            <i class="fa fa-plus"></i> 新增患者
+                        </button>
+                        <button class="btn-toolbar" onclick="deleteSelected('patient')">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                        <button class="btn-toolbar" onclick="exportData('patient')">
+                            <i class="fa fa-download"></i> 导出
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <select class="filter-select" id="patientStageFilter">
+                            <option value="">全部阶段</option>
+                            <option value="术前准备期">术前准备期</option>
+                            <option value="术后早期">术后早期</option>
+                            <option value="康复期">康复期</option>
+                        </select>
+                        <div class="search-box">
+                            <input type="text" placeholder="输入姓名或住院号搜索" id="patientSearch">
+                            <button onclick="searchPatient()"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="patientTable">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">序号</th>
+                                <th style="width:100px;">住院号</th>
+                                <th style="width:70px;">姓名</th>
+                                <th style="width:40px;">性别</th>
+                                <th style="width:45px;">年龄</th>
+                                <th style="width:120px;">诊断</th>
+                                <th style="width:130px;">手术名称</th>
+                                <th style="width:90px;">手术日期</th>
+                                <th style="width:70px;">术后天数</th>
+                                <th style="width:90px;">康复阶段</th>
+                                <th style="width:70px;">风险等级</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="selected">
+                                <td>1</td>
+                                <td>XK-2024-0156</td>
+                                <td>王建华</td>
+                                <td>男</td>
+                                <td>58</td>
+                                <td>肺癌(右上叶)</td>
+                                <td>胸腔镜右上肺叶切除术</td>
+                                <td>2024-03-18</td>
+                                <td>术后第5天</td>
+                                <td>术后早期</td>
+                                <td><span class="level-tag medium">中危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(1)">查看</span>
+                                    <span class="action-link" onclick="editPatient(1)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>XK-2024-0157</td>
+                                <td>李秀英</td>
+                                <td>女</td>
+                                <td>62</td>
+                                <td>冠心病三支病变</td>
+                                <td>冠状动脉旁路移植术</td>
+                                <td>2024-03-15</td>
+                                <td>术后第8天</td>
+                                <td>康复期</td>
+                                <td><span class="level-tag high">高危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(2)">查看</span>
+                                    <span class="action-link" onclick="editPatient(2)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>XK-2024-0158</td>
+                                <td>陈志明</td>
+                                <td>男</td>
+                                <td>45</td>
+                                <td>食管癌(中段)</td>
+                                <td>胸腹腔镜食管癌根治术</td>
+                                <td>2024-03-20</td>
+                                <td>术后第3天</td>
+                                <td>术后早期</td>
+                                <td><span class="level-tag medium">中危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(3)">查看</span>
+                                    <span class="action-link" onclick="editPatient(3)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>XK-2024-0159</td>
+                                <td>张美玲</td>
+                                <td>女</td>
+                                <td>55</td>
+                                <td>心脏瓣膜病</td>
+                                <td>二尖瓣置换术</td>
+                                <td>2024-03-12</td>
+                                <td>术后第11天</td>
+                                <td>出院准备期</td>
+                                <td><span class="level-tag low">低危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(4)">查看</span>
+                                    <span class="action-link" onclick="editPatient(4)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>XK-2024-0160</td>
+                                <td>刘德强</td>
+                                <td>男</td>
+                                <td>67</td>
+                                <td>肺癌(左下叶)</td>
+                                <td>胸腔镜左下肺叶切除术</td>
+                                <td>2024-03-19</td>
+                                <td>术后第4天</td>
+                                <td>术后早期</td>
+                                <td><span class="level-tag high">高危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(5)">查看</span>
+                                    <span class="action-link" onclick="editPatient(5)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>XK-2024-0161</td>
+                                <td>赵文静</td>
+                                <td>女</td>
+                                <td>48</td>
+                                <td>纵隔肿瘤</td>
+                                <td>胸腔镜纵隔肿瘤切除术</td>
+                                <td>2024-03-21</td>
+                                <td>术后第2天</td>
+                                <td>术后早期</td>
+                                <td><span class="level-tag low">低危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(6)">查看</span>
+                                    <span class="action-link" onclick="editPatient(6)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>XK-2024-0162</td>
+                                <td>孙国庆</td>
+                                <td>男</td>
+                                <td>71</td>
+                                <td>主动脉瘤</td>
+                                <td>升主动脉置换术</td>
+                                <td>2024-03-10</td>
+                                <td>术后第13天</td>
+                                <td>康复期</td>
+                                <td><span class="level-tag high">高危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(7)">查看</span>
+                                    <span class="action-link" onclick="editPatient(7)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>XK-2024-0163</td>
+                                <td>周丽华</td>
+                                <td>女</td>
+                                <td>52</td>
+                                <td>肺癌(右中叶)</td>
+                                <td>胸腔镜右中肺叶切除术</td>
+                                <td>2024-03-17</td>
+                                <td>术后第6天</td>
+                                <td>康复期</td>
+                                <td><span class="level-tag medium">中危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(8)">查看</span>
+                                    <span class="action-link" onclick="editPatient(8)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>XK-2024-0164</td>
+                                <td>吴明辉</td>
+                                <td>男</td>
+                                <td>60</td>
+                                <td>冠心病双支病变</td>
+                                <td>冠状动脉旁路移植术</td>
+                                <td>2024-03-14</td>
+                                <td>术后第9天</td>
+                                <td>康复期</td>
+                                <td><span class="level-tag medium">中危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(9)">查看</span>
+                                    <span class="action-link" onclick="editPatient(9)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>XK-2024-0165</td>
+                                <td>郑晓燕</td>
+                                <td>女</td>
+                                <td>43</td>
+                                <td>气胸</td>
+                                <td>胸腔镜肺大疱切除术</td>
+                                <td>2024-03-22</td>
+                                <td>术后第1天</td>
+                                <td>术后早期</td>
+                                <td><span class="level-tag low">低危</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewPatient(10)">查看</span>
+                                    <span class="action-link" onclick="editPatient(10)">编辑</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button><i class="fa fa-angle-double-left"></i></button>
+                    <button><i class="fa fa-angle-left"></i></button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button><i class="fa fa-angle-right"></i></button>
+                    <button><i class="fa fa-angle-double-right"></i></button>
+                    <span class="pagination-info">共 26 条记录 | 第 1/3 页</span>
+                </div>
+            </div>
+
+            <!-- 康复行为监测页面 -->
+            <div class="page-container" id="page-monitor">
+                <div class="module-header">
+                    <div class="module-title">
+                        <i class="fa fa-clipboard-check"></i> 康复行为监测
+                    </div>
+                    <button class="btn-back" onclick="goHome()">
+                        <i class="fa fa-home"></i> 返回主页
+                    </button>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-toolbar primary" onclick="openModal('addMonitor')">
+                            <i class="fa fa-plus"></i> 新增记录
+                        </button>
+                        <button class="btn-toolbar" onclick="deleteSelected('monitor')">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                        <button class="btn-toolbar" onclick="exportData('monitor')">
+                            <i class="fa fa-download"></i> 导出
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <select class="filter-select" id="monitorTypeFilter">
+                            <option value="">全部类型</option>
+                            <option value="呼吸训练">呼吸训练</option>
+                            <option value="咳嗽排痰">咳嗽排痰</option>
+                            <option value="早期下床活动">早期下床活动</option>
+                            <option value="呼吸功能锻炼">呼吸功能锻炼</option>
+                            <option value="胸部物理治疗">胸部物理治疗</option>
+                        </select>
+                        <div class="search-box">
+                            <input type="text" placeholder="输入患者姓名搜索" id="monitorSearch">
+                            <button onclick="searchMonitor()"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="monitorTable">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">序号</th>
+                                <th style="width:100px;">记录编号</th>
+                                <th style="width:70px;">患者姓名</th>
+                                <th style="width:100px;">住院号</th>
+                                <th style="width:100px;">训练类型</th>
+                                <th style="width:130px;">监测时间</th>
+                                <th style="width:70px;">执行时长</th>
+                                <th style="width:60px;">执行次数</th>
+                                <th style="width:70px;">完成质量</th>
+                                <th style="width:70px;">指导护士</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="selected">
+                                <td>1</td>
+                                <td>KF-2024-0312</td>
+                                <td>王建华</td>
+                                <td>XK-2024-0156</td>
+                                <td>呼吸训练</td>
+                                <td>2024-03-23 08:30</td>
+                                <td>15分钟</td>
+                                <td>3组</td>
+                                <td><span class="status-tag excellent">优秀</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(1)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(1)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>KF-2024-0313</td>
+                                <td>李秀英</td>
+                                <td>XK-2024-0157</td>
+                                <td>早期下床活动</td>
+                                <td>2024-03-23 09:15</td>
+                                <td>20分钟</td>
+                                <td>2次</td>
+                                <td><span class="status-tag good">良好</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(2)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(2)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>KF-2024-0314</td>
+                                <td>陈志明</td>
+                                <td>XK-2024-0158</td>
+                                <td>咳嗽排痰</td>
+                                <td>2024-03-23 10:00</td>
+                                <td>10分钟</td>
+                                <td>4组</td>
+                                <td><span class="status-tag normal">一般</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(3)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(3)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>KF-2024-0315</td>
+                                <td>张美玲</td>
+                                <td>XK-2024-0159</td>
+                                <td>呼吸功能锻炼</td>
+                                <td>2024-03-23 10:30</td>
+                                <td>25分钟</td>
+                                <td>3组</td>
+                                <td><span class="status-tag excellent">优秀</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(4)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(4)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>KF-2024-0316</td>
+                                <td>刘德强</td>
+                                <td>XK-2024-0160</td>
+                                <td>胸部物理治疗</td>
+                                <td>2024-03-23 11:00</td>
+                                <td>30分钟</td>
+                                <td>1次</td>
+                                <td><span class="status-tag good">良好</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(5)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(5)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>KF-2024-0317</td>
+                                <td>赵文静</td>
+                                <td>XK-2024-0161</td>
+                                <td>呼吸训练</td>
+                                <td>2024-03-23 14:00</td>
+                                <td>15分钟</td>
+                                <td>3组</td>
+                                <td><span class="status-tag excellent">优秀</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(6)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(6)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>KF-2024-0318</td>
+                                <td>孙国庆</td>
+                                <td>XK-2024-0162</td>
+                                <td>早期下床活动</td>
+                                <td>2024-03-23 14:30</td>
+                                <td>15分钟</td>
+                                <td>2次</td>
+                                <td><span class="status-tag normal">一般</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(7)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(7)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>KF-2024-0319</td>
+                                <td>周丽华</td>
+                                <td>XK-2024-0163</td>
+                                <td>咳嗽排痰</td>
+                                <td>2024-03-23 15:00</td>
+                                <td>10分钟</td>
+                                <td>5组</td>
+                                <td><span class="status-tag good">良好</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(8)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(8)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>KF-2024-0320</td>
+                                <td>吴明辉</td>
+                                <td>XK-2024-0164</td>
+                                <td>呼吸功能锻炼</td>
+                                <td>2024-03-23 15:30</td>
+                                <td>20分钟</td>
+                                <td>3组</td>
+                                <td><span class="status-tag excellent">优秀</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(9)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(9)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>KF-2024-0321</td>
+                                <td>郑晓燕</td>
+                                <td>XK-2024-0165</td>
+                                <td>呼吸训练</td>
+                                <td>2024-03-23 16:00</td>
+                                <td>10分钟</td>
+                                <td>2组</td>
+                                <td><span class="status-tag poor">待改进</span></td>
+                                <td>张楠</td>
+                                <td>
+                                    <span class="action-link" onclick="viewMonitor(10)">查看</span>
+                                    <span class="action-link" onclick="editMonitor(10)">编辑</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button><i class="fa fa-angle-double-left"></i></button>
+                    <button><i class="fa fa-angle-left"></i></button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>4</button>
+                    <button><i class="fa fa-angle-right"></i></button>
+                    <button><i class="fa fa-angle-double-right"></i></button>
+                    <span class="pagination-info">共 152 条记录 | 第 1/16 页</span>
+                </div>
+            </div>
+
+            <!-- 效果指标评估页面 -->
+            <div class="page-container" id="page-evaluate">
+                <div class="module-header">
+                    <div class="module-title">
+                        <i class="fa fa-chart-line"></i> 效果指标评估
+                    </div>
+                    <button class="btn-back" onclick="goHome()">
+                        <i class="fa fa-home"></i> 返回主页
+                    </button>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-toolbar primary" onclick="openModal('addEvaluate')">
+                            <i class="fa fa-plus"></i> 新增评估
+                        </button>
+                        <button class="btn-toolbar" onclick="deleteSelected('evaluate')">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                        <button class="btn-toolbar" onclick="exportData('evaluate')">
+                            <i class="fa fa-download"></i> 导出
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <select class="filter-select" id="evaluateResultFilter">
+                            <option value="">全部结果</option>
+                            <option value="显著改善">显著改善</option>
+                            <option value="有所改善">有所改善</option>
+                            <option value="基本稳定">基本稳定</option>
+                            <option value="需要关注">需要关注</option>
+                        </select>
+                        <div class="search-box">
+                            <input type="text" placeholder="输入患者姓名搜索" id="evaluateSearch">
+                            <button onclick="searchEvaluate()"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="evaluateTable">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">序号</th>
+                                <th style="width:100px;">评估编号</th>
+                                <th style="width:70px;">患者姓名</th>
+                                <th style="width:100px;">评估时间</th>
+                                <th style="width:70px;">血氧饱和度</th>
+                                <th style="width:70px;">呼吸频率</th>
+                                <th style="width:80px;">肺活量</th>
+                                <th style="width:80px;">6分钟步行</th>
+                                <th style="width:70px;">疼痛评分</th>
+                                <th style="width:80px;">评估结果</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="selected">
+                                <td>1</td>
+                                <td>PG-2024-0089</td>
+                                <td>王建华</td>
+                                <td>2024-03-23</td>
+                                <td>97%</td>
+                                <td>18次/分</td>
+                                <td>2850mL</td>
+                                <td>320m</td>
+                                <td>2分</td>
+                                <td><span class="status-tag completed">显著改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(1)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(1)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>PG-2024-0090</td>
+                                <td>李秀英</td>
+                                <td>2024-03-23</td>
+                                <td>95%</td>
+                                <td>20次/分</td>
+                                <td>2100mL</td>
+                                <td>180m</td>
+                                <td>3分</td>
+                                <td><span class="status-tag in-progress">有所改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(2)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(2)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>PG-2024-0091</td>
+                                <td>陈志明</td>
+                                <td>2024-03-23</td>
+                                <td>94%</td>
+                                <td>22次/分</td>
+                                <td>2300mL</td>
+                                <td>150m</td>
+                                <td>4分</td>
+                                <td><span class="status-tag pending">需要关注</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(3)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(3)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>PG-2024-0092</td>
+                                <td>张美玲</td>
+                                <td>2024-03-23</td>
+                                <td>98%</td>
+                                <td>16次/分</td>
+                                <td>2650mL</td>
+                                <td>380m</td>
+                                <td>1分</td>
+                                <td><span class="status-tag completed">显著改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(4)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(4)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>PG-2024-0093</td>
+                                <td>刘德强</td>
+                                <td>2024-03-23</td>
+                                <td>93%</td>
+                                <td>24次/分</td>
+                                <td>1950mL</td>
+                                <td>120m</td>
+                                <td>5分</td>
+                                <td><span class="status-tag pending">需要关注</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(5)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(5)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>PG-2024-0094</td>
+                                <td>赵文静</td>
+                                <td>2024-03-23</td>
+                                <td>96%</td>
+                                <td>19次/分</td>
+                                <td>2500mL</td>
+                                <td>280m</td>
+                                <td>2分</td>
+                                <td><span class="status-tag in-progress">有所改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(6)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(6)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>PG-2024-0095</td>
+                                <td>孙国庆</td>
+                                <td>2024-03-22</td>
+                                <td>94%</td>
+                                <td>21次/分</td>
+                                <td>2200mL</td>
+                                <td>200m</td>
+                                <td>3分</td>
+                                <td><span class="status-tag in-progress">有所改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(7)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(7)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>PG-2024-0096</td>
+                                <td>周丽华</td>
+                                <td>2024-03-22</td>
+                                <td>96%</td>
+                                <td>18次/分</td>
+                                <td>2700mL</td>
+                                <td>350m</td>
+                                <td>2分</td>
+                                <td><span class="status-tag completed">显著改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(8)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(8)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>PG-2024-0097</td>
+                                <td>吴明辉</td>
+                                <td>2024-03-22</td>
+                                <td>95%</td>
+                                <td>19次/分</td>
+                                <td>2450mL</td>
+                                <td>300m</td>
+                                <td>2分</td>
+                                <td><span class="status-tag in-progress">有所改善</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(9)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(9)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>PG-2024-0098</td>
+                                <td>郑晓燕</td>
+                                <td>2024-03-23</td>
+                                <td>95%</td>
+                                <td>20次/分</td>
+                                <td>2600mL</td>
+                                <td>--</td>
+                                <td>3分</td>
+                                <td><span class="status-tag in-progress">基本稳定</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewEvaluate(10)">查看</span>
+                                    <span class="action-link" onclick="editEvaluate(10)">编辑</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button><i class="fa fa-angle-double-left"></i></button>
+                    <button><i class="fa fa-angle-left"></i></button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button><i class="fa fa-angle-right"></i></button>
+                    <button><i class="fa fa-angle-double-right"></i></button>
+                    <span class="pagination-info">共 89 条记录 | 第 1/9 页</span>
+                </div>
+            </div>
+
+            <!-- 溯源分析查询页面 -->
+            <div class="page-container" id="page-trace">
+                <div class="module-header">
+                    <div class="module-title">
+                        <i class="fa fa-search"></i> 溯源分析查询
+                    </div>
+                    <button class="btn-back" onclick="goHome()">
+                        <i class="fa fa-home"></i> 返回主页
+                    </button>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-toolbar primary" onclick="openModal('addTrace')">
+                            <i class="fa fa-plus"></i> 新建分析
+                        </button>
+                        <button class="btn-toolbar" onclick="deleteSelected('trace')">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                        <button class="btn-toolbar" onclick="exportData('trace')">
+                            <i class="fa fa-download"></i> 导出
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <select class="filter-select" id="traceTypeFilter">
+                            <option value="">全部类型</option>
+                            <option value="个案分析">个案分析</option>
+                            <option value="对比分析">对比分析</option>
+                            <option value="趋势分析">趋势分析</option>
+                            <option value="关联分析">关联分析</option>
+                        </select>
+                        <div class="search-box">
+                            <input type="text" placeholder="输入分析主题搜索" id="traceSearch">
+                            <button onclick="searchTrace()"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="traceTable">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">序号</th>
+                                <th style="width:100px;">分析编号</th>
+                                <th style="width:180px;">分析主题</th>
+                                <th style="width:80px;">分析类型</th>
+                                <th style="width:70px;">患者姓名</th>
+                                <th style="width:100px;">分析周期</th>
+                                <th style="width:100px;">创建时间</th>
+                                <th style="width:70px;">分析人</th>
+                                <th style="width:70px;">状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="selected">
+                                <td>1</td>
+                                <td>SY-2024-0036</td>
+                                <td>王建华术后呼吸训练效果追踪</td>
+                                <td>个案分析</td>
+                                <td>王建华</td>
+                                <td>2024.03.18-03.23</td>
+                                <td>2024-03-23</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(1)">查看</span>
+                                    <span class="action-link" onclick="editTrace(1)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>SY-2024-0035</td>
+                                <td>肺叶切除术患者康复行为对比</td>
+                                <td>对比分析</td>
+                                <td>多患者</td>
+                                <td>2024.03.01-03.23</td>
+                                <td>2024-03-22</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(2)">查看</span>
+                                    <span class="action-link" onclick="editTrace(2)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>SY-2024-0034</td>
+                                <td>李秀英CABG术后康复进展分析</td>
+                                <td>趋势分析</td>
+                                <td>李秀英</td>
+                                <td>2024.03.15-03.23</td>
+                                <td>2024-03-22</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(3)">查看</span>
+                                    <span class="action-link" onclick="editTrace(3)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>SY-2024-0033</td>
+                                <td>早期下床活动与肺功能改善关联</td>
+                                <td>关联分析</td>
+                                <td>多患者</td>
+                                <td>2024.02.01-03.20</td>
+                                <td>2024-03-21</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(4)">查看</span>
+                                    <span class="action-link" onclick="editTrace(4)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>SY-2024-0032</td>
+                                <td>陈志明食管癌术后呼吸训练追踪</td>
+                                <td>个案分析</td>
+                                <td>陈志明</td>
+                                <td>2024.03.20-03.23</td>
+                                <td>2024-03-21</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag in-progress">进行中</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(5)">查看</span>
+                                    <span class="action-link" onclick="editTrace(5)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>SY-2024-0031</td>
+                                <td>高危患者康复训练依从性分析</td>
+                                <td>对比分析</td>
+                                <td>多患者</td>
+                                <td>2024.03.01-03.20</td>
+                                <td>2024-03-20</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(6)">查看</span>
+                                    <span class="action-link" onclick="editTrace(6)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>SY-2024-0030</td>
+                                <td>咳嗽排痰训练与肺部感染预防</td>
+                                <td>关联分析</td>
+                                <td>多患者</td>
+                                <td>2024.02.15-03.18</td>
+                                <td>2024-03-19</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(7)">查看</span>
+                                    <span class="action-link" onclick="editTrace(7)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>SY-2024-0029</td>
+                                <td>张美玲瓣膜置换术后康复评估</td>
+                                <td>趋势分析</td>
+                                <td>张美玲</td>
+                                <td>2024.03.12-03.23</td>
+                                <td>2024-03-18</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(8)">查看</span>
+                                    <span class="action-link" onclick="editTrace(8)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>SY-2024-0028</td>
+                                <td>刘德强高龄患者康复方案效果</td>
+                                <td>个案分析</td>
+                                <td>刘德强</td>
+                                <td>2024.03.19-03.23</td>
+                                <td>2024-03-18</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag in-progress">进行中</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(9)">查看</span>
+                                    <span class="action-link" onclick="editTrace(9)">编辑</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>SY-2024-0027</td>
+                                <td>呼吸训练频次与血氧改善关系</td>
+                                <td>关联分析</td>
+                                <td>多患者</td>
+                                <td>2024.02.01-03.15</td>
+                                <td>2024-03-16</td>
+                                <td>张楠</td>
+                                <td><span class="status-tag completed">已完成</span></td>
+                                <td>
+                                    <span class="action-link" onclick="viewTrace(10)">查看</span>
+                                    <span class="action-link" onclick="editTrace(10)">编辑</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button><i class="fa fa-angle-double-left"></i></button>
+                    <button><i class="fa fa-angle-left"></i></button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>4</button>
+                    <button><i class="fa fa-angle-right"></i></button>
+                    <button><i class="fa fa-angle-double-right"></i></button>
+                    <span class="pagination-info">共 36 条记录 | 第 1/4 页</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增患者弹窗 -->
+    <div class="modal-overlay" id="modal-addPatient">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fa fa-user-plus"></i><span id="patientModalTitle">新增患者</span></h3>
+                <button class="modal-close" onclick="closeModal('addPatient')">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="pat_edit_id" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>住院号 <span class="required">*</span></label>
+                        <input type="text" id="pat_hospitalization_id" placeholder="请输入住院号">
+                    </div>
+                    <div class="form-group">
+                        <label>患者姓名 <span class="required">*</span></label>
+                        <input type="text" id="pat_name" placeholder="请输入患者姓名">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>性别 <span class="required">*</span></label>
+                        <select id="pat_gender">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>年龄 <span class="required">*</span></label>
+                        <input type="number" id="pat_age" placeholder="请输入年龄">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>临床诊断 <span class="required">*</span></label>
+                        <input type="text" id="pat_diagnosis" placeholder="请输入临床诊断">
+                    </div>
+                    <div class="form-group">
+                        <label>手术名称 <span class="required">*</span></label>
+                        <input type="text" id="pat_surgery_name" placeholder="请输入手术名称">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>手术日期 <span class="required">*</span></label>
+                        <input type="date" id="pat_surgery_date">
+                    </div>
+                    <div class="form-group">
+                        <label>主刀医生 <span class="required">*</span></label>
+                        <input type="text" id="pat_surgeon" placeholder="请输入主刀医生">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>麻醉方式</label>
+                        <select id="pat_anesthesia_type">
+                            <option value="">请选择</option>
+                            <option value="全身麻醉">全身麻醉</option>
+                            <option value="硬膜外麻醉">硬膜外麻醉</option>
+                            <option value="全麻+硬膜外">全麻+硬膜外</option>
+                            <option value="局部麻醉">局部麻醉</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>手术切口类型</label>
+                        <select id="pat_incision_type">
+                            <option value="">请选择</option>
+                            <option value="胸腔镜微创">胸腔镜微创</option>
+                            <option value="正中开胸">正中开胸</option>
+                            <option value="侧开胸">侧开胸</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>康复阶段</label>
+                        <select id="pat_recovery_stage">
+                            <option value="">请选择</option>
+                            <option value="术前准备期">术前准备期</option>
+                            <option value="术后早期">术后早期</option>
+                            <option value="康复期">康复期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>风险等级评估</label>
+                        <select id="pat_risk_level">
+                            <option value="">请选择</option>
+                            <option value="低危">低危</option>
+                            <option value="中危">中危</option>
+                            <option value="高危">高危</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label>既往病史</label>
+                        <textarea id="pat_medical_history" placeholder="请输入既往病史，如高血压、糖尿病、COPD等"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label>备注信息</label>
+                        <textarea id="pat_notes" placeholder="请输入其他需要记录的信息"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal secondary" onclick="closeModal('addPatient')">取消</button>
+                <button class="btn-modal primary" onclick="savePatient()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增康复行为监测弹窗 -->
+    <div class="modal-overlay" id="modal-addMonitor">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fa fa-clipboard-check"></i><span id="monitorModalTitle">新增康复行为监测记录</span></h3>
+                <button class="modal-close" onclick="closeModal('addMonitor')">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="mon_edit_id" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>患者姓名 <span class="required">*</span></label>
+                        <select id="mon_patient_id">
+                            <option value="">请选择患者</option>
+                            <option value="1">王建华 (XK-2024-0156)</option>
+                            <option value="2">李秀英 (XK-2024-0157)</option>
+                            <option value="3">陈志明 (XK-2024-0158)</option>
+                            <option value="4">张美玲 (XK-2024-0159)</option>
+                            <option value="5">刘德强 (XK-2024-0160)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>训练类型 <span class="required">*</span></label>
+                        <select id="mon_training_type">
+                            <option value="">请选择</option>
+                            <option value="呼吸训练">呼吸训练</option>
+                            <option value="咳嗽排痰">咳嗽排痰</option>
+                            <option value="早期下床活动">早期下床活动</option>
+                            <option value="呼吸功能锻炼">呼吸功能锻炼</option>
+                            <option value="胸部物理治疗">胸部物理治疗</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>监测日期 <span class="required">*</span></label>
+                        <input type="date" id="mon_date">
+                    </div>
+                    <div class="form-group">
+                        <label>监测时间 <span class="required">*</span></label>
+                        <input type="time" id="mon_time">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>执行时长(分钟) <span class="required">*</span></label>
+                        <input type="number" id="mon_duration" placeholder="请输入执行时长">
+                    </div>
+                    <div class="form-group">
+                        <label>执行次数/组数 <span class="required">*</span></label>
+                        <input type="number" id="mon_times" placeholder="请输入执行次数">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>训练强度</label>
+                        <select id="mon_intensity">
+                            <option value="">请选择</option>
+                            <option value="低强度">低强度</option>
+                            <option value="中等强度">中等强度</option>
+                            <option value="高强度">高强度</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>完成质量 <span class="required">*</span></label>
+                        <select id="mon_quality">
+                            <option value="">请选择</option>
+                            <option value="优秀">优秀</option>
+                            <option value="良好">良好</option>
+                            <option value="一般">一般</option>
+                            <option value="待改进">待改进</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>患者配合度</label>
+                        <select id="mon_cooperation">
+                            <option value="">请选择</option>
+                            <option value="积极配合">积极配合</option>
+                            <option value="基本配合">基本配合</option>
+                            <option value="配合一般">配合一般</option>
+                            <option value="配合较差">配合较差</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>训练中血氧(%)</label>
+                        <input type="number" id="mon_spo2" placeholder="请输入血氧饱和度">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>训练后心率(次/分)</label>
+                        <input type="number" id="mon_heart_rate" placeholder="请输入心率">
+                    </div>
+                    <div class="form-group">
+                        <label>不良反应</label>
+                        <select id="mon_adverse">
+                            <option value="">请选择</option>
+                            <option value="无">无</option>
+                            <option value="轻度气促">轻度气促</option>
+                            <option value="胸痛">胸痛</option>
+                            <option value="头晕">头晕</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label>护理观察记录</label>
+                        <textarea id="mon_observation" placeholder="请输入训练过程中的观察记录和注意事项"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal secondary" onclick="closeModal('addMonitor')">取消</button>
+                <button class="btn-modal primary" onclick="saveMonitor()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增效果指标评估弹窗 -->
+    <div class="modal-overlay" id="modal-addEvaluate">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fa fa-chart-line"></i><span id="evalModalTitle">新增效果指标评估</span></h3>
+                <button class="modal-close" onclick="closeModal('addEvaluate')">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="eval_edit_id" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>患者<span class="required">*</span></label>
+                        <select id="eval_patient_id">
+                            <option value="">请选择患者</option>
+                            <!-- <option value="1">王建华 (XK-2024-0156)</option>
+                            <option value="2">李秀英 (XK-2024-0157)</option>
+                            <option value="3">陈志明 (XK-2024-0158)</option>
+                            <option value="4">张美玲 (XK-2024-0159)</option>
+                            <option value="5">刘德强 (XK-2024-0160)</option> -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>评估日期 <span class="required">*</span></label>
+                        <input type="date" id="eval_date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>血氧饱和度(%) <span class="required">*</span></label>
+                        <input type="number" id="eval_spo2" placeholder="请输入SpO2值" min="80" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>呼吸频率(次/分) <span class="required">*</span></label>
+                        <input type="number" id="eval_resp_rate" placeholder="请输入呼吸频率" min="10" max="40">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>肺活量(mL)</label>
+                        <input type="number" id="eval_vital_capacity" placeholder="请输入肺活量">
+                    </div>
+                    <div class="form-group">
+                        <label>最大吸气压(cmH2O)</label>
+                        <input type="number" id="eval_mip" placeholder="请输入MIP值">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>6分钟步行距离(m)</label>
+                        <input type="number" id="eval_six_min_walk" placeholder="请输入步行距离">
+                    </div>
+                    <div class="form-group">
+                        <label>疼痛评分(0-10) <span class="required">*</span></label>
+                        <select id="eval_pain_score">
+                            <option value="">请选择</option>
+                            <option value="0">0分 - 无痛</option>
+                            <option value="1">1分</option>
+                            <option value="2">2分</option>
+                            <option value="3">3分 - 轻度疼痛</option>
+                            <option value="4">4分</option>
+                            <option value="5">5分</option>
+                            <option value="6">6分 - 中度疼痛</option>
+                            <option value="7">7分</option>
+                            <option value="8">8分</option>
+                            <option value="9">9分</option>
+                            <option value="10">10分 - 剧烈疼痛</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>咳嗽有效性</label>
+                        <select id="eval_cough_effect">
+                            <option value="">请选择</option>
+                            <option value="有效">有效</option>
+                            <option value="较有效">较有效</option>
+                            <option value="一般">一般</option>
+                            <option value="无效">无效</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>痰液性状</label>
+                        <select id="eval_sputum">
+                            <option value="">请选择</option>
+                            <option value="无痰">无痰</option>
+                            <option value="少量白色稀痰">少量白色稀痰</option>
+                            <option value="中量黄色粘痰">中量黄色粘痰</option>
+                            <option value="大量脓痰">大量脓痰</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>活动耐力评级</label>
+                        <select id="eval_activity">
+                            <option value="">请选择</option>
+                            <option value="I级">I级 - 可正常活动</option>
+                            <option value="II级">II级 - 轻度受限</option>
+                            <option value="III级">III级 - 中度受限</option>
+                            <option value="IV级">IV级 - 严重受限</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>评估结果 <span class="required">*</span></label>
+                        <select id="eval_result">
+                            <option value="">请选择</option>
+                            <option value="显著改善">显著改善</option>
+                            <option value="有所改善">有所改善</option>
+                            <option value="基本稳定">基本稳定</option>
+                            <option value="需要关注">需要关注</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label>评估分析说明</label>
+                        <textarea id="eval_note" placeholder="请输入本次评估的分析说明和护理建议"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal secondary" onclick="closeModal('addEvaluate')">取消</button>
+                <button class="btn-modal primary" onclick="saveEvaluate()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增溯源分析弹窗 -->
+    <div class="modal-overlay" id="modal-addTrace">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fa fa-search"></i> <span id="traceModalTitle">新建溯源分析</span></h3>
+                <button class="modal-close" onclick="closeModal('addTrace')">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="trace_edit_id" value="">
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label>分析主题 <span class="required">*</span></label>
+                        <input type="text" id="trace_theme" placeholder="请输入分析主题，如：某患者术后康复效果追踪">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>分析类型 <span class="required">*</span></label>
+                        <select id="trace_type">
+                            <option value="">请选择</option>
+                            <option value="个案分析">个案分析</option>
+                            <option value="对比分析">对比分析</option>
+                            <option value="趋势分析">趋势分析</option>
+                            <option value="关联分析">关联分析</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>分析对象</label>
+                        <select id="trace_target_type">
+                            <option value="">请选择</option>
+                            <option value="single">单个患者</option>
+                            <option value="multiple">多个患者</option>
+                            <option value="group">患者群组</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>选择患者</label>
+                        <select id="trace_patient_ids" multiple>
+                            <option value="">请选择患者(可多选)</option>
+                        </select>
+                        <small style="font-size:11px;">按住Ctrl多选</small>
+                    </div>
+                    <div class="form-group">
+                        <label>诊断类型筛选</label>
+                        <select id="trace_diagnosis">
+                            <option value="">全部诊断</option>
+                            <option value="肺癌">肺癌</option>
+                            <option value="冠心病">冠心病</option>
+                            <option value="食管癌">食管癌</option>
+                            <option value="心脏瓣膜病">心脏瓣膜病</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>分析开始日期 <span class="required">*</span></label>
+                        <input type="date" id="trace_start_date">
+                    </div>
+                    <div class="form-group">
+                        <label>分析结束日期 <span class="required">*</span></label>
+                        <input type="date" id="trace_end_date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>康复行为类型</label>
+                        <select id="trace_behavior">
+                            <option value="">全部类型</option>
+                            <option value="呼吸训练">呼吸训练</option>
+                            <option value="咳嗽排痰">咳嗽排痰</option>
+                            <option value="早期下床活动">早期下床活动</option>
+                            <option value="呼吸功能锻炼">呼吸功能锻炼</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>效果指标选择</label>
+                        <select id="trace_effect">
+                            <option value="">请选择关注指标</option>
+                            <option value="血氧饱和度">血氧饱和度</option>
+                            <option value="肺活量">肺活量</option>
+                            <option value="6分钟步行">6分钟步行距离</option>
+                            <option value="疼痛评分">疼痛评分</option>
+                            <option value="综合指标">综合指标</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>分析维度</label>
+                        <select id="trace_dimension">
+                            <option value="">请选择</option>
+                            <option value="时间维度">时间维度(按天/周)</option>
+                            <option value="行为维度">行为维度(按训练类型)</option>
+                            <option value="效果维度">效果维度(按指标变化)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>报告输出格式</label>
+                        <select id="trace_format">
+                            <option value="">请选择</option>
+                            <option value="图表+文字">图表+文字分析</option>
+                            <option value="纯文字">纯文字报告</option>
+                            <option value="数据表格">数据表格</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label>分析目的说明</label>
+                        <textarea id="trace_purpose" placeholder="请输入本次溯源分析的目的和预期结果"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal secondary" onclick="closeModal('addTrace')">取消</button>
+                <button class="btn-modal primary" onclick="saveTrace()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看详情弹窗 -->
+    <div class="modal-overlay" id="modal-viewDetail">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="viewDetailTitle"><i class="fa fa-info-circle"></i> 详细信息</h3>
+                <button class="modal-close" onclick="closeModal('viewDetail')">×</button>
+            </div>
+            <div class="modal-body" id="viewDetailContent">
+                <!-- 动态填充内容 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal secondary" onclick="closeModal('viewDetail')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认删除弹窗 -->
+    <div class="modal-overlay" id="modal-confirmDelete">
+        <div class="modal" style="min-width:400px;">
+            <div class="modal-header">
+                <h3><i class="fa fa-exclamation-triangle"></i> 确认删除</h3>
+                <button class="modal-close" onclick="closeModal('confirmDelete')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-content">
+                    <i class="fa fa-question-circle"></i>
+                    <p>确定要删除选中的记录吗？此操作不可恢复。</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal secondary" onclick="closeModal('confirmDelete')">取消</button>
+                <button class="btn-modal primary" onclick="confirmDelete()">确定删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出成功弹窗 -->
+    <div class="modal-overlay" id="modal-exportSuccess">
+        <div class="modal" style="min-width:400px;">
+            <div class="modal-header">
+                <h3><i class="fa fa-check-circle"></i> 导出成功</h3>
+                <button class="modal-close" onclick="closeModal('exportSuccess')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-content">
+                    <i class="fa fa-check-circle" style="color:#28a745;"></i>
+                    <p>数据已成功导出为Excel文件！</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal primary" onclick="closeModal('exportSuccess')">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 保存成功弹窗 -->
+    <div class="modal-overlay" id="modal-saveSuccess">
+        <div class="modal" style="min-width:400px;">
+            <div class="modal-header">
+                <h3><i class="fa fa-check-circle"></i> 保存成功</h3>
+                <button class="modal-close" onclick="closeModal('saveSuccess')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-content">
+                    <i class="fa fa-check-circle" style="color:#28a745;"></i>
+                    <p>数据已成功保存！</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal primary" onclick="closeModal('saveSuccess')">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/index.js"></script>
+</body>
+
+</html>

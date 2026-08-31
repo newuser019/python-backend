@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账号注册</title>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <link rel="stylesheet" href="../css/common.css">
+    <style>
+        .message {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .message.error {
+            background: #fee;
+            color: #e53e3e;
+            border: 1px solid #fecdd3;
+        }
+
+        .message.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="brand-section">
+            <div class="brand-logo">
+                <img src="../images/logo-mi2.png" alt="logo" />
+            </div>
+            <h1 class="brand-title">新用户注册</h1>
+            <p class="brand-desc">注册账号使用康复管理平台</p>
+        </div>
+        <div class="form-section">
+            <div class="form-header">
+                <h2>创建系统账号</h2>
+                <p>填写信息完成注册</p>
+            </div>
+            <div id="message" class="message"></div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="reg-name">姓名</label>
+                    <input type="text" id="reg-name" placeholder="姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">登录密码</label>
+                    <input type="password" id="reg-password" placeholder="至少6位字符" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm">确认密码</label>
+                    <input type="password" id="reg-confirm" placeholder="再次输入密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-workId">工号</label>
+                    <input type="text" id="reg-workId" placeholder="工号">
+                </div>
+                <button type="submit" class="submit-btn">完成注册</button>
+            </form>
+            <div class="switch-page">
+                已有账号？<a href="login.html">返回登录</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        const API_BASE = 'http://127.0.0.1:3000';
+        function showMessage(type, text) {
+            const el = $('#message');
+            el.attr('class', `message ${type}`).css('display', 'block').text(text);
+            setTimeout(() => el.hide(), 3000);
+        }
+        $('#registerForm').submit(function (e) {
+            e.preventDefault();
+            const name = $('#reg-name').val().trim();
+            const password = $('#reg-password').val().trim();
+            const confirm = $('#reg-confirm').val().trim();
+            const work_id = $('#reg-workId').val().trim();
+            // 表单校验
+            // if (username.length < 3) return showMessage('error', '用户名长度不能少于3位');
+            if (!name) return showMessage('error', '姓名不能为空');
+            if (!work_id) return showMessage('error', '工号不能为空');
+            if (password.length < 6) return showMessage('error', '密码长度不能少于6位');
+            if (password !== confirm) return showMessage('error', '两次输入密码不一致');
+            const btn = $(this).find('.submit-btn');
+            btn.prop('disabled', true).text('注册提交中...');
+            // 先查询用户名是否存在
+            $.get(`${API_BASE}/users`, userList => {
+                // 仅校验工号，姓名允许重复
+                const idExist = userList.some(u => u.work_id === work_id);
+                if (idExist) {
+                    showMessage('error', '该工号已存在，更换工号再注册');
+                    btn.prop('disabled', false).text('完成注册');
+                    return;
+                }
+                // 提交新用户，删除json-server无关cart、createTime冗余字段
+                const newUser = {
+                    name: name,
+                    work_id: work_id,
+                    password: password
+                };
+                console.log("准备提交注册数据：", newUser);
+                $.ajax({
+                    url: `${API_BASE}/users`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(newUser),
+                    success: () => {
+                        showMessage('success', '注册成功，请前往登录');
+                        setTimeout(() => location.href = "login.html", 1500);
+                    },
+                    error: (xhr) => {
+                        // 打印后端真实报错，方便定位
+                        console.error("注册POST错误详情：", xhr.status, xhr.responseText);
+                        showMessage('error', '注册失败，后端异常：' + xhr.status);
+                    }
+                }).always(() => {
+                    btn.prop('disabled', false).text('完成注册');
+                })
+            }).fail((xhr) => {
+                console.error("获取用户列表失败", xhr);
+                showMessage('error', '后端服务未启动，请执行 python app.py');
+                btn.prop('disabled', false).text('完成注册');
+            })
+        })
+    </script>
+</body>
+
+</html>

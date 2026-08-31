@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>用户登录</title>
+	<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+	<link rel="stylesheet" href="../css/common.css">
+	<style>
+		.message {
+			display: none;
+			padding: 10px 14px;
+			border-radius: 6px;
+			margin-bottom: 16px;
+		}
+
+		.message.error {
+			background: #fee;
+			color: #e53e3e;
+			border: 1px solid #fecdd3;
+		}
+
+		.message.success {
+			background: #f0fdf4;
+			color: #16a34a;
+			border: 1px solid #bbf7d0;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<div class="brand-section">
+			<div class="brand-logo">
+				<img src="../images/logo-mi2.png" alt="logo" />
+			</div>
+			<h1 class="brand-title">欢迎登录康复平台</h1>
+			<p class="brand-desc">心胸围术期肺康复护理管理系统</p>
+		</div>
+		<div class="form-section">
+			<div class="form-header">
+				<h2>账号登录</h2>
+				<p>输入账号密码进入管理系统</p>
+			</div>
+			<div id="message" class="message"></div>
+			<form id="loginForm">
+				<div class="form-group">
+					<label for="login-workid">工号</label>
+					<input type="text" id="login-workid" placeholder="请输入工号" required>
+				</div>
+				<div class="form-group">
+					<label for="login-password">密码</label>
+					<input type="password" id="login-password" placeholder="请输入密码" required>
+				</div>
+				<button type="submit" class="submit-btn">登录</button>
+			</form>
+			<div class="switch-page">
+				暂无账号？<a href="register.html">立即注册</a>
+			</div>
+		</div>
+	</div>
+	<script>
+		const API_BASE = 'http://127.0.0.1:3000';
+		function showMessage(type, text) {
+			const el = document.getElementById('message');
+			el.className = 'message ' + type;
+			el.style.display = 'block';
+			el.innerText = text;
+			setTimeout(() => el.style.display = 'none', 3000);
+		}
+		// 已登录直接跳转业务首页（匹配index校验规则）
+		// window.onload = function () {
+		// 	// if (localStorage.getItem("loginUser")) {
+		// 	// 	location.href = "index.html";
+		// 	// }
+		// }
+		$('#loginForm').submit(function (e) {
+			e.preventDefault();
+			const work_id = $('#login-workid').val().trim();
+			const password = $('#login-password').val().trim();
+			if (!work_id || !password) {
+				return showMessage('error', '请填写工号和密码');
+			}
+			const btn = $(this).find('.submit-btn');
+			btn.prop('disabled', true).text('登录中...');
+			$.get(`${API_BASE}/users`, function (userList) {
+				const loginUser = userList.find(u => u.work_id === work_id && u.password === password);
+				if (loginUser) {
+					// 和index.html登出、登录校验完全统一
+					localStorage.setItem("loginUser", JSON.stringify(loginUser));
+					showMessage('success', '登录成功，正在跳转系统首页');
+					setTimeout(() => location.replace("index.html"), 1500);
+				} else {
+					showMessage('error', '用户名或密码错误');
+				}
+			}).fail(() => {
+				showMessage('error', '后端服务未启动，请运行 python app.py');
+			}).always(() => {
+				btn.prop('disabled', false).text('登录');
+			});
+		})
+	</script>
+</body>
+
+</html>
